@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export const NavBar = () => {
@@ -17,7 +18,7 @@ export const NavBar = () => {
               "flex items-center gap-2 pr-2 text-sm font-semibold tracking-tight text-neutral-900",
             )}
           >
-            <img
+            <Image
               src="/assets/logo.svg"
               alt="MediSynth logo"
               width={22}

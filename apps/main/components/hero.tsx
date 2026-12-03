@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +24,7 @@ export const Hero = () => {
         >
           <p
             className={cn(
-              "text-xs text-[#F17463] sm:text-sm font-normal font-inter mb-3 sm:mb-4 tracking-normal",
+              "text-xs text-[#F17463] sm:text-sm font-normal font-secondary mb-3 sm:mb-4 tracking-normal",
             )}
           >
             For patients, doctors, and healthcare teams.
@@ -41,7 +42,7 @@ export const Hero = () => {
 
           <p
             className={cn(
-              "mt-5 sm:mt-6 max-w-lg text-sm sm:text-[15px] text-zinc-500 font-normal leading-relaxed font-secondar",
+              "mt-5 sm:mt-6 max-w-lg text-sm sm:text-[15px] text-zinc-500 font-normal leading-relaxed font-secondary",
             )}
           >
             We help patients and healthcare providers transform disconnected
@@ -55,7 +56,7 @@ export const Hero = () => {
                 "rounded-xl bg-charcoal-900 text-center text-white px-6 sm:px-7 py-2.5 sm:py-3 text-base font-medium transition-all duration-150 active:scale-[0.96] cursor-pointer shadow-sm",
               )}
             >
-              Start building
+              Get started
             </button>
 
             <button
@@ -77,7 +78,12 @@ export const Hero = () => {
                 "flex items-center justify-center w-7 h-7 text-black",
               )}
             >
-              <img src={"/assets/logo.svg"} alt="MediSynth logo" />
+              <Image
+                src="/assets/logo.svg"
+                alt="MediSynth logo"
+                width={28}
+                height={28}
+              />
             </div>
 
             <div
@@ -135,9 +141,10 @@ export const Hero = () => {
             "w-full lg:w-1/2 flex items-center justify-center lg:justify-end",
           )}
         >
-          <img
+          <Image
             src="/assets/hero.svg"
-            alt="Women on chair illustration"
+            alt="Illustration of a woman sitting in a chair"
+            priority
             width={700}
             height={700}
             className={cn(

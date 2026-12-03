@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,7 @@ export const Footer = () => {
               "inline-flex items-center gap-2 text-base font-semibold tracking-tight text-neutral-900",
             )}
           >
-            <img
+            <Image
               src="/assets/logo.svg"
               alt="MediSynth logo"
               width={24}
@@ -127,7 +128,7 @@ export const Footer = () => {
               </li>
               <li>
                 <a
-                  href="https://github.com"
+                  href="https://github.com/Kuruin/MediSynth"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn("transition-colors hover:text-neutral-900")}

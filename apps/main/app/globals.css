@@ -4,7 +4,10 @@
     --color-charcoal-900: #202020;
     --color-footer-blue: #0099FF;
     --color-footer-selection: #E6F5FF;
+}
 
-    --font-secondary: "Inter";
-    --font-caption: "Manrope";
+/* `inline` so the utilities resolve the next/font variables set on <body>. */
+@theme inline {
+    --font-secondary: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-caption: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 }
