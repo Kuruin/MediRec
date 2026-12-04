@@ -33,6 +33,9 @@ _Avoid_: consent (used alone)
 The record of every grant, revocation, Access request, view, Share link open, Emergency card view, and deletion. A Patient can read the entries about their own records.
 _Avoid_: history, activity
 
+**Linked WhatsApp number**
+A WhatsApp number a Patient has proved they hold by sending a one-time code from it. MediSynth acts only on messages from Linked WhatsApp numbers.
+
 **Upload**
 One file a patient submits (a PDF, scan, or photo). An Upload may contain several Reports.
 _Avoid_: document, file (when the domain object is meant)
