@@ -97,19 +97,24 @@ When a document is uploaded, MediSynth:
 
 ## Tech stack
 
-| Layer               | Technology                                                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend            | [Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS](https://tailwindcss.com/) 4, [Motion](https://motion.dev/) |
-| Backend API         | Python, [FastAPI](https://fastapi.tiangolo.com/)                                                                                                                                            |
-| Background jobs     | Redis-backed worker ([ARQ](https://arq-docs.helpmanual.io/) or [Celery](https://docs.celeryq.dev/))                                                                                         |
-| Database            | PostgreSQL with [pgvector](https://github.com/pgvector/pgvector), via [Supabase](https://supabase.com/)                                                                                     |
-| ORM & migrations    | [SQLAlchemy](https://www.sqlalchemy.org/) 2, [Alembic](https://alembic.sqlalchemy.org/)                                                                                                     |
-| Auth & file storage | Supabase Auth, Supabase Storage (private buckets)                                                                                                                                           |
-| Document extraction | pdfplumber (digital PDFs), multimodal LLM (scans and photos), PaddleOCR (fallback)                                                                                                          |
-| AI                  | LLM behind a provider-agnostic interface; [LangGraph](https://www.langchain.com/langgraph) for the chatbot and WhatsApp agents                                                              |
-| Speech              | Indian-language speech services (e.g. Sarvam AI or Bhashini)                                                                                                                                |
-| Messaging           | [WhatsApp Business Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api)                                                                                                      |
-| Monorepo tooling    | [Turborepo](https://turborepo.com/), npm workspaces, [uv](https://docs.astral.sh/uv/) for Python                                                                                            |
+| Layer                 | Technology                                                                                                                                                                                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend              | [Next.js](https://nextjs.org/) 16, [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS](https://tailwindcss.com/) 4, [shadcn/ui](https://ui.shadcn.com/), [Motion](https://motion.dev/)                      |
+| Data fetching & forms | [TanStack Query](https://tanstack.com/query), [React Hook Form](https://react-hook-form.com/), [Zod](https://zod.dev/)                                                                                                                                |
+| API types             | [openapi-typescript](https://openapi-ts.dev/), which generates frontend types from the FastAPI OpenAPI schema                                                                                                                                         |
+| Backend API           | Python, [FastAPI](https://fastapi.tiangolo.com/)                                                                                                                                                                                                      |
+| Background jobs       | [ARQ](https://arq-docs.helpmanual.io/) workers on Redis ([Upstash](https://upstash.com/))                                                                                                                                                             |
+| Database              | PostgreSQL with [pgvector](https://github.com/pgvector/pgvector), via [Supabase](https://supabase.com/) (Mumbai region)                                                                                                                               |
+| ORM & migrations      | [SQLAlchemy](https://www.sqlalchemy.org/) 2, [Alembic](https://alembic.sqlalchemy.org/)                                                                                                                                                               |
+| Auth & file storage   | Supabase Auth (email and phone OTP), Supabase Storage (private buckets)                                                                                                                                                                               |
+| Document extraction   | pdfplumber (digital PDFs), multimodal LLM (scans and photos), PaddleOCR (fallback)                                                                                                                                                                    |
+| AI                    | LLM behind a provider-agnostic interface, accessed through [Vertex AI](https://cloud.google.com/vertex-ai) or [Amazon Bedrock](https://aws.amazon.com/bedrock/); [LangGraph](https://www.langchain.com/langgraph) for the chatbot and WhatsApp agents |
+| Speech                | Indian-language speech services (e.g. Sarvam AI or Bhashini)                                                                                                                                                                                          |
+| Messaging             | [WhatsApp Business Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api)                                                                                                                                                                |
+| Hosting               | [Vercel](https://vercel.com/) for the web app (`bom1` region); API and workers on [Google Cloud Run](https://cloud.google.com/run) (`asia-south1`) or AWS Mumbai                                                                                      |
+| Testing & CI          | [pytest](https://pytest.org/), [Playwright](https://playwright.dev/), GitHub Actions                                                                                                                                                                  |
+| Monitoring            | [Sentry](https://sentry.io/)                                                                                                                                                                                                                          |
+| Monorepo tooling      | [Turborepo](https://turborepo.com/), npm workspaces, [uv](https://docs.astral.sh/uv/) for Python                                                                                                                                                      |
 
 ## Architecture
 
@@ -150,7 +155,7 @@ Uploads are stored first and processed asynchronously, so the user never waits o
 └── package.json              # Workspace root
 ```
 
-A Python API (`apps/api`) will be added alongside `apps/main` when backend work begins.
+A Python API (`apps/api`), with its ARQ worker, will be added alongside `apps/main` when backend work begins.
 
 ## Getting started
 
@@ -202,8 +207,9 @@ Run these from the repository root; Turborepo runs them across every workspace.
 
 MediSynth handles sensitive health data, so these are design requirements rather than later additions:
 
-- **Data residency** — data is stored in India (Supabase `ap-south-1`, Mumbai).
-- **Row-level security** — patients can read only their own records; doctors can read a patient's records only through an active, unexpired consent grant.
+- **Data residency** — data is stored and processed in India: Supabase `ap-south-1`, API and workers in Mumbai, and LLM calls through India-region cloud endpoints.
+- **Two layers of access control** — all patient data flows through the API, which checks permissions on every request. Queries then run as the signed-in user's database role, so Postgres row-level security enforces the same rules again. The API never uses the database superuser for user requests.
+- **Row-level security rules** — patients can read only their own records; doctors can read a patient's records only through an active, unexpired consent grant.
 - **Audit logging** — every access to a patient record is recorded.
 - **Private storage** — report files are never public; access uses short-lived signed URLs, and QR codes carry a revocable token, never patient data.
 - **Minimal AI exposure** — personal identifiers are removed before text is sent to an LLM, and only providers that do not train on API data are used.
@@ -216,7 +222,8 @@ Found a vulnerability? Please report it privately to the maintainers instead of 
 - [x] Monorepo setup (Turborepo, shared ESLint and TypeScript configs)
 - [x] Marketing site: navbar, hero, FAQ, footer
 - [ ] FastAPI service, Supabase project, and database schema
-- [ ] Authentication with patient and doctor roles
+- [ ] CI pipeline (lint, type checks, tests) and Sentry
+- [ ] Authentication with patient and doctor roles (email and phone OTP)
 - [ ] Report upload and storage
 - [ ] Extraction pipeline (PDF, OCR, vision LLM)
 - [ ] AI summaries and abnormal-value detection
