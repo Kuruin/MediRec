@@ -15,3 +15,19 @@ Uses the five default labels: needs-triage, needs-info, ready-for-agent, ready-f
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## References
+
+Before choosing an agent skill, component library, font, icon set or other outside resource, check these sources:
+
+1. **The Deft MCP:** a directory of UI agent skills grouped by topic, with tools to list topics, browse a topic, search and fetch a skill.
+2. **The UI Skills MCP** (`ui-skills`, https://www.ui-skills.com/mcp): a large catalog of UI and frontend skills. Start with `ibelick/ui-skills-root`, which routes a request to the smallest useful set.
+3. **Project skills** in `.claude/skills/`: an interim set; its README lists them.
+4. **The maintainer's curated design bookmarks:** available only on the maintainer's machine. Ask before assuming a resource from them.
+
+Rules:
+
+- Recommend only skills and resources that one of these sources actually returned.
+- Filter every choice for a calm, accessible health app: WCAG 2.2 AA, readable Devanagari, mobile-first, no decorative effects on health data.
+- When the team adopts a resource, record it in `docs/references.md` so every teammate can see it.
+- Never add a skill named `prototype` to `.claude/skills/`. It clashes with the `mattpocock-skills` plugin's `prototype`, which the wayfinder map uses.
